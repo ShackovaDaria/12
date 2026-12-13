@@ -21,7 +21,9 @@ int main() {
         printf("5 - Задание 5\n");
         printf("0 - Выход\n");
         printf("Выбор: ");
-        scanf("%d", &choice);
+        if (scanf("%d", &choice) != 1) {
+            break;
+        }
 
         switch (choice) {
             case 1:
@@ -75,7 +77,6 @@ void task3_ptr_arith() {
     double d = 3.14, *pd = &d;
     char ch = 'k', *pch = &ch;
     float f = 10.5f, *pf = &f;
-    short s = 12, *ps = &s;
 
     printf("\nЗадание 3:\n");
     printf("int: начало=%p, *pa=%d\n", pa, *pa);
@@ -87,7 +88,6 @@ void task3_ptr_arith() {
     printf("double: %p -> %p\n", pd, pd + 1);
     printf("char: %p -> %p\n", pch, pch + 1);
     printf("float: %p -> %p\n", pf, pf + 1);
-    printf("short: %p -> %p\n", ps, ps + 1);
 }
 
 void task4_array_ptr() {
@@ -95,13 +95,13 @@ void task4_array_ptr() {
     float *ptr_a = array;
 
     printf("\nЗадание 4:\n");
-    printf("array=%p, &array[0]=%p, &array=%p\n", array, &array[0], &array);
+    printf("array=%p, &array[0]=%p\n", array, &array[0]);
 
     printf("ptr_a=%p, *ptr_a=%.1f\n", ptr_a, *ptr_a);
     ptr_a++;
     printf("после ptr_a++: %p, *ptr_a=%.1f\n", ptr_a, *ptr_a);
     printf("ptr_a+4: %p, %.1f\n", ptr_a + 4, *(ptr_a + 4));
-    printf("ptr_a-2: %p, %.1f\n", ptr_a - 2, *(ptr_a - 2));
+    printf("ptr_a-1: %p, %.1f\n", ptr_a - 1, *(ptr_a - 1));
 
     printf("Прямой проход (+2):\n");
     for (float *p = array; p < array + 10; p += 2) {
@@ -109,9 +109,12 @@ void task4_array_ptr() {
     }
     printf("\n");
 
-    printf("Обратный проход (--):\n");
-    for (float *p = array + 9; p >= array; p--) {
+    printf("Обратный проход:\n");
+    for (float *p = array + 9; ; p--) {
         printf("%.1f ", *p);
+        if (p == array) {
+            break;
+        }
     }
     printf("\n");
 }
@@ -119,14 +122,43 @@ void task4_array_ptr() {
 void task5_types() {
     int x = 0x12345678;
     int *prt = &x;
+    char *a = (char *)prt;
 
     int val_i = 12345;
     float val_f = 12345.0f;
     double val_d = 12345.0;
 
+    char *pi = (char *)&val_i;
+    char *pf = (char *)&val_f;
+    char *pd = (char *)&val_d;
+
     printf("\nЗадание 5:\n");
-    printf("x = %x, адрес = %p\n", *prt, prt);
-    printf("int: %d (размер %d байт)\n", val_i, (int)sizeof(val_i));
-    printf("float: %f (размер %d байт)\n", val_f, (int)sizeof(val_f));
-    printf("double: %lf (размер %d байт)\n", val_d, (int)sizeof(val_d));
+    printf("Байты x=0x12345678: %x %x %x %x\n", a[3], a[2], a[1], a[0]);
+
+    if (a[0] == 0x78) {
+        printf("Порядок байтов: little-endian\n");
+    } else if (a[0] == 0x12) {
+        printf("Порядок байтов: big-endian\n");
+    } else {
+        printf("Порядок байтов: другой\n");
+    }
+
+    printf("Сравнение представлений в памяти (размер и байты):\n");
+    printf("int (%d, %d байт): ", val_i, (int)sizeof(val_i));
+    for (int i = 0; i < (int)sizeof(val_i); i++) {
+        printf("%x ", pi[i]);
+    }
+    printf("\n");
+
+    printf("float (%g, %d байт): ", val_f, (int)sizeof(val_f));
+    for (int i = 0; i < (int)sizeof(val_f); i++) {
+        printf("%x ", pf[i]);
+    }
+    printf("\n");
+
+    printf("double (%g, %d байт): ", val_d, (int)sizeof(val_d));
+    for (int i = 0; i < (int)sizeof(val_d); i++) {
+        printf("%x ", pd[i]);
+    }
+    printf("\n");
 }
